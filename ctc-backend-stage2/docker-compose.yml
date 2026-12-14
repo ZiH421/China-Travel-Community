@@ -1,0 +1,5 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment: {POSTGRES_PASSWORD: dev-only, POSTGRES_DB: ctc}
+    ports: ["127.0.0.1:5432:5432"]
