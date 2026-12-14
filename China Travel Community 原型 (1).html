@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>China Travel Community 原型</title>
+<meta name="claude:search" content="双语旅行社区与导游服务撮合平台的可点击原型。可浏览攻略、在示意地图上查看地点、发布攻略和旅行需求、比较报价、模拟订单与后台审核。A bilingual China travel community and tour marketplace mockup.">
+<style>
+:root{color-scheme:light;--bg:#eef3f1;--card:#fff;--ink:#14302b;--mute:#587069;--line:#d3dfda;--jade:#0d6e5b;--on:#fff;--seal:#c23b2b;--gold:#f0bc3c;--water:#bcdde3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1b18;--card:#172723;--ink:#e6f0ec;--mute:#9bb3ac;--line:#2c433d;--jade:#5cc7ac;--on:#06231c;--seal:#ff8575;--water:#1d3d46}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1b18;--card:#172723;--ink:#e6f0ec;--mute:#9bb3ac;--line:#2c433d;--jade:#5cc7ac;--on:#06231c;--seal:#ff8575;--water:#1d3d46}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+header,main{max-width:1000px;margin:auto;padding:12px 16px}main{padding-bottom:96px}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header b{margin-right:auto;font:700 19px Georgia,"Songti SC",serif}
+h1,h2,h3{font-family:Georgia,"Songti SC",serif;line-height:1.3;margin:18px 0 8px}h1{font-size:30px}h3{margin:4px 0}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+input,select,textarea{width:100%}header select{width:auto}button{cursor:pointer}
+button.p,button.on{background:var(--jade);border-color:var(--jade);color:var(--on)}
+:focus-visible{outline:3px solid var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:8px 0}
+.mute{color:var(--mute);font-size:13px}.tag{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 9px}
+.seal{color:var(--seal);border-color:var(--seal)}
+.route{list-style:none;padding:0}.route li{position:relative;padding:0 0 14px 28px;cursor:pointer}
+.route li:before{content:"";position:absolute;left:4px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--seal)}
+.route li:not(:last-child):after{content:"";position:absolute;left:9px;top:20px;bottom:-4px;border-left:2px dashed var(--seal)}
+.map{position:relative;height:380px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:12px;padding:3px 9px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:4px;background:var(--card);border-top:1px solid var(--line);padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:150px;border:0;font-size:13px;padding:7px 2px}
+label{display:block;font-size:13px;margin-top:8px}
+</style></head><body>
+<header id="hd"></header><main id="app"></main><nav id="nv"></nav>
+<script>
+let S={lang:'zh',city:0,tab:'home',cat:'',layer:'',q:'',place:null,post:null,fav:[],posts:[],reviews:{},demand:null,order:null,step:0,msg:'',audit:[0,0,0]};
+try{Object.assign(S,JSON.parse(localStorage.getItem('ctc')||'{}'))}catch(e){}
+S.tab='home';S.msg='';
+const $=id=>document.getElementById(id),t=(z,e)=>S.lang=='zh'?z:e,x=a=>a[S.lang=='zh'?0:1];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cities=[['成都','Chengdu'],['上海','Shanghai'],['北京','Beijing'],['杭州','Hangzhou']];
+const types={food:['美食','Food'],sight:['景点','Attractions'],hotel:['住宿','Hotels'],guide:['导游','Guides'],exp:['体验','Experiences']};
+const names=[
+[['巷口川菜馆（示例）','Alley Sichuan Kitchen (demo)'],['宽窄巷子','Kuanzhai Alley'],['人民公园','People’s Park']],
+[['弄堂小笼（示例）','Lane Dumplings (demo)'],['外滩','The Bund'],['豫园','Yu Garden']],
+[['胡同烤鸭铺（示例）','Hutong Duck House (demo)'],['故宫博物院','Palace Museum'],['天坛','Temple of Heaven']],
+[['湖畔杭帮菜（示例）','Lakeside Kitchen (demo)'],['西湖','West Lake'],['灵隐寺','Lingyin Temple']]];
+const P=[];
+names.forEach((n,c)=>[...n,['城市青年旅舍（示例）','City Hostel (demo)'],['中英双语导游（示例）','Bilingual guide (demo)'],['手作文化体验（示例）','Craft workshop (demo)']].forEach((nm,i)=>P.push({id:c*6+i,c,n:nm,k:['food','sight','sight','hotel','guide','exp'][i],x:[30,58,76,20,48,72][i],y:[34,22,56,70,80,82][i]})));
+const titles=[['成都三日：茶馆、巷子与一顿好川菜','Three days in Chengdu: tea, alleys and Sichuan food'],['上海一日：从小笼包走到外滩夜色','One day in Shanghai: dumplings to the Bund'],['北京两日：中轴线上的历史课','Two days in Beijing along the Central Axis'],['杭州两日：绕着西湖慢慢走','Two slow days around West Lake']];
+const G=titles.map((n,c)=>({c,n,days:[3,1,2,2][c],cost:[1800,600,1400,1200][c],cat:['Food & Restaurants','City Guides','Culture & History','Attractions'][c],stops:[c*6+1,c*6+2,c*6]}));
+function save(){try{localStorage.setItem('ctc',JSON.stringify(S))}catch(e){}}
+function set(o){S.msg='';Object.assign(S,o);save();draw()}
+function go(tab){set({tab,place:null,post:null});scrollTo(0,0)}
+function fav(k){set({fav:S.fav.includes(k)?S.fav.filter(a=>a!=k):[...S.fav,k]})}
+const fb=k=>`<button onclick="fav('${k}')">${S.fav.includes(k)?t('★ 已收藏','★ Saved'):t('☆ 收藏','☆ Save')}</button>`;
+const btn=(label,on,code)=>`<button class="${on?'on':''}" onclick="${code}">${label}</button>`;
+const stops=g=>`<ul class="route">${g.stops.map((i,n)=>`<li onclick="set({tab:'map',city:${g.c},place:${i},layer:'',q:''})">${n+1}. ${x(P[i].n)}</li>`).join('')}</ul>`;
+const V={};
+V.home=()=>{
+ if(S.post!=null){const g=G[S.post];return `<button onclick="set({post:null})">${t('返回首页','Back')}</button><h1>${x(g.n)}</h1><p class="mute">${t('示例作者 · 2026年12月','Demo author · Dec 2026')} | ${g.days} ${t('天','days')} | ¥${g.cost} | ${t('适合首次到访者','Good for first visits')}</p><div class="box"><p>${t('建议上午先去人少的景点，午后放慢节奏，晚餐留给当地菜。出发前请核对开放时间与预约要求。','Start early at the sights, slow down after lunch and save dinner for local food. Check opening hours and booking rules before you go.')}</p><h3>${t('路线地点','Route stops')}</h3>${stops(g)}</div><div class="row">${fb('g'+g.c)}<button class="p" onclick="set({tab:'map',city:${g.c},layer:'',q:''})">${t('在地图上看','Show on map')}</button><button onclick="go('tours')">${t('找导游带我走','Find a guide')}</button></div>`}
+ const list=G.filter(g=>!S.cat||g.cat==S.cat).sort((a,b)=>(b.c==S.city)-(a.c==S.city));
+ return `<h1>${t('读一篇攻略，走一趟真实的中国','Read a guide, then walk it')}</h1><div class="row">${['','City Guides','Food & Restaurants','Culture & History','Attractions'].map(c=>btn(c||t('全部','All'),S.cat==c,`set({cat:'${c}'})`)).join('')}</div><div class="grid">${list.map(g=>`<article class="box"><span class="tag">${x(cities[g.c])}</span><h3>${x(g.n)}</h3>${stops(g)}<p class="mute">${g.days} ${t('天','days')}，${t('预算','budget')} ¥${g.cost}</p><button class="p" onclick="set({post:${g.c}})">${t('阅读攻略','Read guide')}</button> ${fb('g'+g.c)}</article>`).join('')}</div>${S.posts.length?`<h2>${t('我发布的','My posts')}</h2>`+S.posts.map(p=>`<div class="box"><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p></div>`).join(''):''}`};
+V.map=()=>{
+ const list=P.filter(p=>p.c==S.city&&(!S.layer||p.k==S.layer)&&(p.n.join(' ').toLowerCase().includes(S.q.toLowerCase()))),p=S.place!=null&&P[S.place];
+ return `<h2>${x(cities[S.city])}${t('地图',' map')}</h2><div class="row">${btn(t('全部','All'),!S.layer,"set({layer:'',place:null})")}${Object.keys(types).map(k=>btn(x(types[k]),S.layer==k,`set({layer:'${k}',place:null})`)).join('')}</div><input aria-label="search" placeholder="${t('搜索地点，回车确认','Search places, press Enter')}" value="${esc(S.q)}" onchange="set({q:this.value,place:null})"><div class="map" style="margin-top:8px"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 52C25 40 45 72 66 48S90 34 100 40" stroke="var(--water)" stroke-width="9" fill="none"/><path d="M0 18H100M0 76H100M40 0V100M86 0V100" stroke="var(--line)" stroke-width="1.5"/></svg>${list.map(a=>`<button class="pin ${S.place==a.id?'on':''}" style="left:${a.x}%;top:${a.y}%" onclick="set({place:${a.id}})">${x(types[a.k])}</button>`).join('')}</div><p class="mute">${t('示意地图，位置非真实坐标','Schematic map, positions are not real coordinates')}</p>${p?detail(p):list.length?list.map(a=>`<div class="box row"><span style="margin-right:auto">${x(a.n)}</span><button onclick="set({place:${a.id}})">${t('查看','View')}</button></div>`).join(''):`<p>${t('没有匹配的地点，请换个关键词或图层。','No places match. Try another keyword or layer.')}</p>`}`};
+function detail(p){const r=S.reviews[p.id]||[];return `<div class="box"><h3>${p.n[0]} / ${p.n[1]}</h3><p class="mute">${x(cities[p.c])} | ${x(types[p.k])} | ${t('地址、营业时间待核实录入','Address and hours pending verification')}</p>${p.k=='food'?`<div class="row"><b>${t('本地评分','Local')} 4.6</b><b>${t('国际游客评分','International')} 4.3</b><span class="mute">${t('演示数据','Demo data')}</span></div><p class="mute">${t('口味 4.7，性价比 4.4，地道 4.8，服务 4.2，游客友好 4.1','Food 4.7, value 4.4, authenticity 4.8, service 4.2, tourist friendly 4.1')}</p><div class="row">${['English Menu','Alipay / WeChat Pay',t('可选辣度','Spice level')].map(a=>`<span class="tag">${a}</span>`).join('')}</div>`:''}<div class="row">${fb('p'+p.id)}${p.k=='guide'?`<button class="p" onclick="go('tours')">${t('发布需求','Post a request')}</button>`:''}</div>${r.map(v=>`<p>${'★'.repeat(v.s)} ${esc(v.c)} <span class="tag">${t('未核验到访','Visit not verified')}</span></p>`).join('')}<label>${t('评分','Rating')}<select id="rs"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label><label>${t('评价','Review')}<input id="rc"></label><div class="row"><button class="p" onclick="review(${p.id})">${t('提交评价','Post review')}</button><span>${S.msg}</span></div></div>`}
+function review(i){const c=$('rc').value.trim();if(!c)return set({msg:t('请先写几句评价','Write a few words first')});(S.reviews[i]=S.reviews[i]||[]).push({s:+$('rs').value,c});set({})}
+V.pub=()=>`<h2>${t('发布攻略','Publish a guide')}</h2><div class="box"><label>${t('标题','Title')}<input id="pt"></label><label>${t('正文','Body')}<textarea id="pb" rows="6"></textarea></label><div class="row"><button class="p" onclick="publish()">${t('发布','Publish')}</button><span>${S.msg}</span></div></div>`;
+function publish(){const title=$('pt').value.trim(),body=$('pb').value.trim();if(!title||!body){S.msg=t('请填写标题和正文','Add a title and body');document.querySelector('#app span').textContent=S.msg;return}S.posts.unshift({title,body});set({msg:t('已发布，可在首页查看（仅本机）','Published. See it on Home (this device only)')})}
+const quotes=[[['经典步行线 4小时','Classic walk, 4 hrs'],880,['含导游讲解，不含门票餐费；提前48小时免费取消','Guide included, tickets and meals extra; free cancellation 48 hrs ahead']],[['美食深度线 6小时','Food deep dive, 6 hrs'],1280,['含导游与试吃，不含交通；提前72小时免费取消','Guide and tastings included, transport extra; free cancellation 72 hrs ahead']]];
+const flow=[['待付款','Awaiting payment'],['已确认','Confirmed'],['服务中','In progress'],['已完成','Completed']];
+V.tours=()=>{const d=S.demand;
+ if(!d)return `<h2>${t('发布导游需求','Request a guide')}</h2><div class="box"><div class="grid"><label>${t('目的地','Destination')}<select id="dc">${cities.map((c,i)=>`<option value="${i}" ${i==S.city?'selected':''}>${x(c)}</option>`).join('')}</select></label><label>${t('服务日期','Date')}<input id="dd" type="date" min="${tomorrow()}"></label><label>${t('人数','Travelers')}<input id="dn" type="number" min="1" value="2"></label><label>${t('服务语言','Language')}<select id="dl"><option>English</option><option>中文</option></select></label><label>${t('服务类型','Type')}<select id="dt"><option>City Tour</option><option>Food Tour</option><option>Historical Tour</option><option>Family Tour</option><option>Custom Travel</option></select></label><label>${t('预算（元）','Budget (CNY)')}<input id="db" type="number" value="1200"></label></div><div class="row"><button class="p" onclick="demand()">${t('提交需求','Submit request')}</button><span id="de"></span></div></div>`;
+ const head=`<h2>${t('需求','Request')} ${d.no}</h2><p class="mute">${x(cities[d.c])}，${esc(d.date)}，${esc(d.n)} ${t('人','people')}，${esc(d.lang)}，${esc(d.type)}，¥${esc(d.b)}</p>`;
+ const reset=`<button onclick="set({demand:null,order:null,step:0})">${t('新建需求','New request')}</button>`;
+ if(S.order==null)return head+`<div class="grid">${quotes.map((q,i)=>`<div class="box"><h3>${x(q[0])}</h3><p><b>¥${q[1]}</b></p><p>${x(q[2])}</p><p class="mute">${t('示例旅行社承接并委派导游','Demo travel agency takes the order and assigns the guide')}</p><button class="p" onclick="set({order:${i},step:0})">${t('选择此报价','Choose this quote')}</button></div>`).join('')}</div>`+reset;
+ const q=quotes[S.order];return head+`<div class="box"><h3>${x(q[0])}，¥${q[1]}</h3><div class="row">${flow.map((f,i)=>`<span class="tag ${i==S.step?'seal':''}">${x(f)}</span>`).join('')}</div>${S.step<3?`<button class="p" onclick="set({step:S.step+1})">${[t('模拟付款','Simulate payment'),t('开始服务','Start tour'),t('完成服务','Complete tour')][S.step]}</button>`:`<p>${t('订单完成。欢迎把这次旅行写成攻略。','Order complete. Share the trip as a guide.')}</p><button class="p" onclick="go('pub')">${t('写攻略','Write a guide')}</button>`}</div>`+reset};
+function tomorrow(){return new Date(Date.now()+32*36e5).toISOString().slice(0,10)}
+function demand(){const date=$('dd').value;if(!date||date<tomorrow()){$('de').textContent=t('请选择明天或之后的日期','Pick tomorrow or a later date');return}set({city:+$('dc').value,order:null,demand:{no:'CT'+Date.now().toString().slice(-7),c:+$('dc').value,date,n:$('dn').value,lang:$('dl').value,type:$('dt').value,b:$('db').value}})}
+V.me=()=>`<h2>${t('我的旅行','My trips')}</h2><div class="box">${S.fav.length?S.fav.map(k=>`<p>${x(k[0]=='g'?G[+k.slice(1)].n:P[+k.slice(1)].n)}</p>`).join(''):t('还没有收藏。在攻略或地点页点“收藏”。','Nothing saved yet. Tap Save on a guide or place.')}</div><p>${t('我的攻略','My posts')}: ${S.posts.length}，${t('我的需求','My requests')}: ${S.demand?1:0}</p><button onclick="go('admin')">${t('进入后台管理演示','Open admin demo')}</button>`;
+V.admin=()=>`<h2>${t('后台审核','Review queue')}</h2>${[['导游资质：示例导游 A','Guide licence: demo guide A'],['经营主体：示例旅行社','Operator: demo travel agency'],['攻略内容：示例投稿','Content: demo submission']].map((a,i)=>`<div class="box row"><span style="margin-right:auto">${x(a)}</span>${S.audit[i]?`<span class="tag">${S.audit[i]==1?t('已通过','Approved'):t('已驳回','Rejected')}</span>`:`<button class="p" onclick="audit(${i},1)">${t('通过','Approve')}</button><button onclick="audit(${i},2)">${t('驳回','Reject')}</button>`}</div>`).join('')}`;
+function audit(i,v){S.audit[i]=v;set({})}
+function draw(){
+ document.documentElement.lang=t('zh-CN','en');
+ $('hd').innerHTML=`<b>China Travel</b><select aria-label="city" onchange="set({city:+this.value,place:null,post:null})">${cities.map((c,i)=>`<option value="${i}" ${i==S.city?'selected':''}>${x(c)}</option>`).join('')}</select><button onclick="set({lang:t('en','zh')})">${t('English','中文')}</button>`;
+ $('app').innerHTML=V[S.tab]();
+ $('nv').innerHTML=[['home','首页','Home'],['map','地图','Explore'],['pub','发布','Publish'],['tours','导游','Tours'],['me','我的','Profile']].map(a=>btn(t(a[1],a[2]),S.tab==a[0],`go('${a[0]}')`)).join('')}
+draw();
+</script></body></html>
